@@ -67,7 +67,7 @@ export default function PrintStatus() {
             {loading && !data && !error ? (
                 <p className="pstat__muted mono">Connecting…</p>
             ) : !online ? (
-                <p className="pstat__muted mono">Printer offline — nothing on the bed right now.</p>
+                <p className="pstat__muted mono">Printer offline.</p>
             ) : (
                 <>
                     {printing && data.fileName && (
@@ -83,7 +83,7 @@ export default function PrintStatus() {
                             </dl>
                         </div>
                     ) : (
-                        <p className="pstat__muted mono">Online &amp; idle — not printing right now.</p>
+                        <p className="pstat__muted mono">Online · idle.</p>
                     )}
 
                     {hasTemps && (

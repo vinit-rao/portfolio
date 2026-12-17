@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
+import { STATUS_URL } from '../config/printer';
 
 // Polls the public OctoPrint status endpoint and returns a normalized snapshot.
 // Force-first fetch (runs even if the tab is hidden), pauses repeat polls when
 // hidden, per-request timeout, and a mount watchdog so a hung/blocked connection
 // resolves to "offline" instead of hanging on "Connecting".
-const STATUS_URL = 'https://m6700.taila01038.ts.net/print-status';
 
 const num = (n) => typeof n === 'number' && Number.isFinite(n);
 

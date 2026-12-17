@@ -13,7 +13,7 @@
 
     --text: #ECECE7;
     --text-muted: #9096A0;
-    --text-faint: #5A606B;
+    --text-faint: #7B828D;
 
     --accent: #E5322D;
     --accent2: #FF5347;
@@ -28,7 +28,19 @@
 
     --gutter: clamp(16px, 4vw, 56px);
     --maxw: 1440px;
+
+    /* category colours — muted so they sit quietly beside the red accent */
+    --cat-graphics: #A894E6;
+    --cat-video: #EBA850;
+    --cat-code: #4FC291;
+    --cat-photos: #5AAEE8;
+    --cat-hardware: #E07FB0;
 }
+[data-cat="graphics"] { --cat: var(--cat-graphics); }
+[data-cat="video"]    { --cat: var(--cat-video); }
+[data-cat="code"]     { --cat: var(--cat-code); }
+[data-cat="photos"]   { --cat: var(--cat-photos); }
+[data-cat="hardware"] { --cat: var(--cat-hardware); }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 

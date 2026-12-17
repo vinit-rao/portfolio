@@ -1,10 +1,10 @@
 import { useState, useCallback, useRef } from 'react';
+import { STREAM_URL } from '../config/printer';
 
-// Live MJPEG webcam of the home 3D printer (OctoPrint via Tailscale Funnel).
+// Live MJPEG webcam of the home 3D printer (Logitech C920e on vi-server, via Tailscale Funnel).
 // An <img> renders MJPEG natively but won't auto-reconnect if the stream drops,
 // so onError schedules a 5s remount (key bump + cache-buster) to self-heal after
 // a printer reboot or network blip.
-const STREAM_URL = 'https://m6700.taila01038.ts.net/?action=stream';
 
 export default function PrinterCam() {
     const [offline, setOffline] = useState(false);

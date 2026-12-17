@@ -38,6 +38,73 @@
 const projects = [
     {
         category: 'graphics',
+        title: 'Kai LEGO Minifigure',
+        description: 'A LEGO Ninjago Kai minifigure modelled, UV-mapped, textured and rendered in Maya with Arnold.',
+        longDescription: 'My first assignment for IMD3900 Design Studio 2: recreate the LEGO Ninjago minifigure Kai in Maya from reference images, then texture and render him. The figure is built from separate parts (hips, torso, head, hair, mask, arms, hands, legs and sword) so it reads as a real minifigure, with a clean UV layout, hand-painted textures and a studio-lit Arnold render.',
+        image: 'images/kai-minifigure-4.jpg',
+        images: [
+            '/images/kai-minifigure-2.jpg',
+            '/images/kai-minifigure-3.jpg',
+            '/images/kai-minifigure-wip-2.jpg',
+            '/images/kai-minifigure-4.jpg',
+        ],
+        badges: ['| Maya | Arnold | Substance Painter | School |'],
+        featured: true,
+        sections: [
+            { heading: 'The Idea', body: 'Recreate Kai from LEGO Ninjago as a believable, render-ready minifigure, working from front and side reference images and keeping every piece (torso, head, hair, mask, arms, hands, legs, sword) as its own object, like the real toy.' },
+            { heading: 'Modelling & UVs', body: 'Each part was modelled in Maya from the reference, with the hair sculpted separately and brought in as its own piece. All parts share one tidy UV layout so the whole figure can be textured in a single pass.' },
+            { heading: 'Texturing', body: 'Textures were painted in Substance Painter: the printed red torso with the gold sash lettering, the dark leg stripes, the mask, the sword and the hair, each with its own base colour (plus normal and roughness for the hair) and set up on Arnold aiStandardSurface shaders.' },
+            { heading: 'Lighting & Render', body: 'Lit with a Poly Haven studio HDRI and rendered in Arnold, with glossy plastic highlights on the sword, hair and body, plus a soft contact shadow so the figure sits naturally on the backdrop.' },
+        ],
+    },
+    {
+        category: 'hardware',
+        title: 'Handwash Simulator',
+        description: 'A 3D-printed miniature sink used as a game controller: real knobs set the water, a faucet sensor spots your hands.',
+        longDescription: 'A hand-washing game for my Sensor-Based Interaction class, built around a 3D-printed sink you actually use. Turn the hot and cold knobs and a stream appears on screen, tinted from blue to red with the temperature; put your hands under the faucet and an ultrasonic sensor tells the game you are washing.',
+        image: 'images/handwash-simulator-1.jpg',
+        images: [
+            '/images/handwash-simulator-1.jpg',
+            '/images/handwash-simulator-2.jpg',
+            '/images/handwash-simulator-4.jpg',
+            '/images/handwash-simulator-3.jpg',
+            '/images/handwash-simulator-5.jpg',
+            '/images/handwash-simulator-6.jpg',
+        ],
+        badges: ['| Arduino | Processing 4 | Blender | OrcaSlicer | 3D Printing | School |'],
+        sections: [
+            { heading: 'The Idea', body: 'Everyone already knows how to use a sink: turn two knobs and put your hands under the tap. Using the real thing instead of a mouse makes the game feel natural, and the concept could grow into a way to teach kids to wash their hands properly, for example in a school, a children\'s museum or a clinic waiting room.' },
+            { heading: 'The Build', body: 'I designed the sink in Blender, 3D printed it in PLA, fitted the knobs and sensor, then wired and soldered the controller and wrote the Arduino sketch. It uses two potentiometers for hot and cold (pulled from an old guitar pedal), an HC-SR04 ultrasonic sensor in the faucet that counts a hand as anything closer than 7 cm, and a blue LED in the faucet that lights while your hands are there.' },
+            { heading: 'How It Talks', body: 'Every 50 ms the Arduino sends the cold knob, the hot knob and the distance as one line over serial at 9600 baud. A Processing 4 sketch, programmed by my project partner along with the graphics, turns those numbers into a water stream that widens with the knobs, a colour that blends from blue to red, a temperature bar and animated hands. If the controller is not plugged in, the sketch falls back to the mouse.' },
+            { heading: 'Testing & Fixes', body: 'Testers found three problems and each one was fixed: the sketch could not find the serial port on one laptop, so it now searches for it automatically; the water was drawn on top of the hands, so it is now drawn underneath; and switching quickly between actions spawned extra hands, so a short timeout now moves them smoothly.' },
+        ],
+    },
+    {
+        category: 'hardware',
+        title: 'No Touchy: Stove Game Controller',
+        description: 'No Touchy: a stove-shaped game controller. Edge your hand toward the flames for points without getting burned or caught.',
+        longDescription: 'The final term project for my Sensor-Based Interaction class, made with a team of five. The player is a baby who wants to get as close to the flames as possible without burning their hand. Ultrasonic sensors read how close your hand is to each burner, the knobs control the flames, and a dopamine meter rewards you for living dangerously.',
+        link: 'https://youtu.be/Ko-Ii7hJUc0',
+        linkType: 'youtube',
+        image: 'images/kitchen-stove-1.jpg',
+        images: [
+            '/images/kitchen-stove-1.jpg',
+            '/images/kitchen-stove-2.jpg',
+            '/images/kitchen-stove-3.jpg',
+            '/images/kitchen-stove-5.jpg',
+            '/images/kitchen-stove-4.jpg',
+            '/images/kitchen-stove-6.jpg',
+        ],
+        badges: ['| Arduino | Processing | 3D Printing | Sensors | Team of 5 | School |'],
+        sections: [
+            { heading: 'The Idea', body: 'We wanted to turn a familiar object into something used in an unusual way. You normally use a stove to cook, but here the goal is flipped: you want to get as close to the fire as possible without burning yourself.' },
+            { heading: 'The Controller', body: 'A 3D-printed grey box shaped like a stove, with two ultrasonic sensors that read how near your hand is to each burner, two knobs on the front to control the flames, and warning lights and a buzzer. An Arduino Uno inside talks to a Processing game on the laptop, and the whole thing runs from a power bank.' },
+            { heading: 'What Changed', body: 'We refined the UI, swapped the guitar-pedal potentiometers for simpler ones and cleaned up the controller and wiring. After constant trouble with the potentiometer readings we dropped the ESP32 and Bluetooth and went back to an Arduino Uno, and early problems with the ultrasonic sensors led us to rebuild the concept from the ground up.' },
+            { heading: 'Playtesting', body: 'At the live demo one player\'s first reaction was "WOW" and another needed a moment to work out what to do; one enjoyed the panicking gameplay, and both asked for more controls. Most of the feedback turned into small changes in the Processing code and in how players interact with the sensors.' },
+        ],
+    },
+    {
+        category: 'graphics',
         title: 'Blender Car Animation',
         description: 'A Blender animation rigging a McLaren and driving it down a road, with realistic car-paint shaders and a moving camera.',
         longDescription: 'A 3D motion piece built in Blender. I rigged a McLaren for believable wheel and body motion, set it driving along a road, and focused on realistic automotive shading — clearcoat car paint, reflective glass, and grounded lighting — while choreographing a camera that moves with the car to sell the speed and scale.',
@@ -79,7 +146,7 @@ const projects = [
     {
         category: 'video',
         title: 'Refuse Music Video',
-        description: 'Fast, heavy-edited music video for Refuse featuring their new-release countdown. Recorded on Sony FX30, 11-18mm F2.8 (S-Log3).',
+        description: 'Fast-cut music video for Refuse featuring their new-release countdown. Shot on Sony FX30, 11-18mm f/2.8 (S-Log3).',
         longDescription: 'A fast, heavily-edited music video cut for the band Refuse around their new-release countdown. Shot on a Sony FX30 with an 11–18mm f/2.8 in S-Log3 for flexibility in the grade, then edited with aggressive pacing and motion-graphic accents to match the energy of the track.',
         link: 'https://www.youtube.com/watch?v=WiyHN2I-Vj8&list=RDWiyHN2I-Vj8&start_radio=1',
         linkType: 'youtube',
@@ -163,7 +230,7 @@ const projects = [
     {
         category: 'photos',
         title: 'Pomelo Soda 02/15',
-        description: 'Band performance showcasing new originals and covers at a bar.',
+        description: 'Live band performance with new originals and covers, shot at a bar.',
         longDescription: 'Live concert photography of the band Pomelo Soda performing their originals and covers at a bar. Shot and graded in Lightroom, the gallery captures the stage lighting and energy of the set.',
         iframe: 'https://www.smugmug.com/frame/slideshow?key=S7zpk4&speed=3&transition=fade&autoStart=1&captions=0&navigation=0&playButton=0&randomize=1&transitionSpeed=2',
         link: 'https://www.smugmug.com/gallery/n-hXFjj8',
@@ -186,7 +253,7 @@ const projects = [
     {
         category: 'photos',
         title: 'Iron Lung Movie Night',
-        description: 'Fun movie night with friends. Photos captured on Sony A7III 28mm F2.0.',
+        description: 'Movie night with friends. Photos shot on Sony A7III, 28mm f/2.0.',
         longDescription: 'A relaxed movie night with friends, shot on a Sony A7III with a 28mm f/2.0 and edited in Lightroom — a low-light set focused on mood and candid moments.',
         iframe: 'https://www.smugmug.com/frame/slideshow?key=g2SCzt&speed=3&transition=fade&autoStart=1&captions=0&navigation=0&playButton=0&randomize=1&transitionSpeed=2',
         link: 'https://www.smugmug.com/gallery/n-2ZbFMs',
@@ -212,7 +279,7 @@ const projects = [
     {
         category: 'graphics',
         title: 'Club Promotional Reel',
-        description: 'Fun reel mixed with Minecraft assets.',
+        description: 'Reel mixing footage with Minecraft assets.',
         longDescription: 'A short, punchy promotional reel that mixes real footage with Minecraft assets, cut in After Effects to grab attention for a club.',
         link: 'https://www.instagram.com/reel/DT_e7HMAaOB/?igsh=MWN3ZnB3NHRuMnEwOQ==',
         linkType: 'live',
@@ -223,7 +290,7 @@ const projects = [
     {
         category: 'graphics',
         title: 'Retro Adventure Trailer',
-        description: 'After Effects animated trailer made for a friend.',
+        description: 'Animated trailer made in After Effects.',
         longDescription: 'An After Effects animated trailer made for a friend, styled around a retro adventure aesthetic with custom motion and type.',
         link: 'https://www.youtube.com/watch?v=9wGekC8UZN4',
         linkType: 'youtube',
@@ -245,7 +312,7 @@ const projects = [
     {
         category: 'video',
         title: 'Wedding Reception Highlight',
-        description: 'Wedding reception highlight with various film techniques.',
+        description: 'Wedding reception highlight film.',
         longDescription: 'A wedding reception highlight that leans on a range of film techniques and Premiere Pro editing to capture the celebration and the people in it.',
         link: 'https://www.youtube.com/watch?v=oekmYU2RsI8',
         linkType: 'youtube',
@@ -267,8 +334,8 @@ const projects = [
     {
         category: 'graphics',
         title: 'Beach Diorama',
-        description: 'Blender animated water in a cool diorama scene.',
-        longDescription: 'A Blender diorama animation experimenting with stylised water and a calm, cool beach scene packed into a small contained world.',
+        description: 'Animated water in a diorama scene, made in Blender.',
+        longDescription: 'A Blender diorama animation experimenting with stylised water and a calm beach scene packed into a small contained world.',
         link: 'https://www.youtube.com/watch?v=Co7ycAHEKb4',
         linkType: 'youtube',
         video: 'videos/project_23.mp4',
@@ -278,7 +345,7 @@ const projects = [
     {
         category: 'graphics',
         title: 'Pinterest Animation',
-        description: 'Motion graphics built from a static graphic found on Pinterest.',
+        description: 'Motion graphics built from a static reference graphic.',
         longDescription: 'A motion-graphics piece in After Effects that takes a static graphic found on Pinterest and brings it to life with movement and timing.',
         link: 'https://www.youtube.com/shorts/Nse5BKR48dE',
         linkType: 'youtube',
@@ -289,7 +356,7 @@ const projects = [
     {
         category: 'graphics',
         title: 'Mad Typography Edit',
-        description: 'Modern typographic animation with various effects and techniques.',
+        description: 'Typographic animation with a mix of text effects.',
         longDescription: 'A modern typographic animation in After Effects, layering effects and kinetic type into a high-energy edit driven by the rhythm of the audio.',
         link: 'https://www.youtube.com/shorts/3JITY32alVM',
         linkType: 'youtube',
@@ -301,7 +368,7 @@ const projects = [
     {
         category: 'graphics',
         title: 'AE Exercises #1',
-        description: 'Tutorial practice — texturing and animating fake-3D shapes.',
+        description: 'Tutorial study: texturing and animating fake-3D shapes.',
         longDescription: 'A practice piece working through tutorials, focused on texturing and animating fake-3D shapes in After Effects to build up core motion-design fundamentals.',
         link: 'https://www.youtube.com/shorts/5S7Uq2qFkgY',
         linkType: 'youtube',
@@ -312,7 +379,7 @@ const projects = [
     {
         category: 'graphics',
         title: 'Soupcan Test',
-        description: 'Animation practice with the Soupcan plugin in After Effects.',
+        description: 'Animation study with the Soupcan plugin in After Effects.',
         longDescription: 'An animation test exploring the Soupcan plugin workflow in After Effects — getting comfortable with the tool and what it can add to a motion piece.',
         link: 'https://www.youtube.com/shorts/mpm4THyTKfw',
         linkType: 'youtube',
@@ -323,7 +390,7 @@ const projects = [
     {
         category: 'photos',
         title: 'Late Night Hangout',
-        description: 'Chill hangout with friends. Photos on Sony A7III 28-75mm F2.8.',
+        description: 'Hangout with friends. Photos shot on Sony A7III, 28-75mm f/2.8.',
         longDescription: 'A chill late-night hangout with friends, shot on a Sony A7III with a 28–75mm f/2.8 and graded in Lightroom — candid frames that lean into the low light.',
         iframe: 'https://www.smugmug.com/frame/slideshow?key=hxvKgw&speed=3&transition=fade&autoStart=1&captions=0&navigation=0&playButton=0&randomize=1&transitionSpeed=2',
         link: 'https://www.smugmug.com/gallery/n-9J8VRh',
@@ -334,7 +401,7 @@ const projects = [
     {
         category: 'graphics',
         title: 'Bubblz Animation',
-        description: 'Fun, bubbly After Effects animation.',
+        description: 'Bubbly After Effects animation.',
         longDescription: 'A playful, bubbly After Effects animation made as more motion-design practice — light, bouncy, and focused on satisfying timing.',
         link: 'https://www.youtube.com/watch?v=8WFianh_Bko',
         linkType: 'youtube',
@@ -356,7 +423,7 @@ const projects = [
     {
         category: 'graphics',
         title: 'Heartless Edit',
-        description: 'Edit of "Heartless" by The Weeknd with various effects and techniques.',
+        description: 'Music edit of "Heartless" by The Weeknd with effects.',
         longDescription: 'A stylised edit set to The Weeknd\'s "Heartless," layering a range of After Effects techniques and effects to match the mood of the track.',
         link: 'https://www.youtube.com/shorts/0y-5EnI4KO8',
         linkType: 'youtube',
@@ -419,7 +486,7 @@ const projects = [
     {
         category: 'graphics',
         title: 'Introducing RAVO',
-        description: 'Sleek motion-graphics opener for a videography brand.',
+        description: 'Motion-graphics opener for a videography brand.',
         longDescription: 'A sleek motion-graphics opener built in After Effects to introduce the videography brand RAVO, focused on clean, confident brand motion.',
         link: 'https://www.youtube.com/watch?v=4LNe7tF2YQ8',
         linkType: 'youtube',
@@ -463,7 +530,7 @@ const projects = [
     {
         category: 'video',
         title: 'Global Nurse Initiative',
-        description: 'Professional event coverage with interviews, edited in Premiere Pro.',
+        description: 'Event coverage with interviews, edited in Premiere Pro.',
         longDescription: 'Professional event coverage with interviews, edited in Premiere Pro with After Effects compositions to package the day into a clean, broadcast-style piece.',
         link: 'https://www.youtube.com/watch?v=RRANPGpEcV0',
         linkType: 'youtube',
@@ -474,7 +541,7 @@ const projects = [
     {
         category: 'video',
         title: 'Music Video',
-        description: 'Artistic slow-motion edit emphasising movement and emotion.',
+        description: 'Slow-motion edit focused on movement and emotion.',
         longDescription: 'An artistic, slow-motion-driven edit emphasising movement and emotion, cut in Premiere Pro with After Effects to give the piece a dreamy, deliberate feel.',
         link: 'https://www.youtube.com/watch?v=mRWqT6rZetQ',
         linkType: 'youtube',
@@ -527,7 +594,7 @@ const projects = [
     {
         category: 'video',
         title: 'Environmental Impact Video',
-        description: 'Informative video on environmental issues with motion graphics and data visualisation.',
+        description: 'Video on environmental issues with motion graphics and data visualisation.',
         longDescription: 'An informative video on environmental issues, combining motion graphics and data visualisation in Premiere Pro to make the information clear and engaging.',
         link: 'https://www.youtube.com/watch?v=JGQL1EyGY1w',
         linkType: 'youtube',
@@ -549,7 +616,7 @@ const projects = [
     {
         category: 'video',
         title: 'Mannequin Challenge',
-        description: 'Fun mannequin challenge video with creative camera movement.',
+        description: 'Mannequin challenge video with moving-camera shots.',
         longDescription: 'A fun mannequin-challenge video with creative camera movement and editing techniques, cut in Final Cut to keep the frozen-moment effect crisp.',
         link: 'https://www.youtube.com/watch?v=ocfZhbex0U0',
         linkType: 'youtube',

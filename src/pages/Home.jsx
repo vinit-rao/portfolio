@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import projects from '../data/projects';
-import ArchiveModal from '../components/ArchiveModal';
+import { iconUrl } from '../data/toolIcons';
+import ProjectExpand, { ProjectInfo } from '../components/ProjectExpand';
 import PrinterPanel from '../components/PrinterPanel';
 import Logo from '../components/Logo';
 import './Home.css';
@@ -11,35 +12,72 @@ const abs = (p) => (p ? (p.startsWith('/') || p.startsWith('http') ? p : `/${p}`
 function LazyVideo({ src, poster }) {
     const ref = useRef(null);
     const [near, setNear] = useState(false);
+    const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     useEffect(() => {
         const el = ref.current;
         if (!el || typeof IntersectionObserver === 'undefined') { setNear(true); return; }
-        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const io = new IntersectionObserver(([e]) => {
             if (e.isIntersecting) { setNear(true); if (!reduce) el.play().catch(() => {}); }
             else el.pause();
         }, { rootMargin: '150px' });
         io.observe(el);
         return () => io.disconnect();
-    }, []);
-    return <video ref={ref} src={near ? src : undefined} poster={poster} muted loop playsInline preload="none" />;
+    }, [reduce]);
+    // autoPlay starts the clip as soon as its source is attached (play() alone fires before that and is rejected).
+    return <video ref={ref} src={near ? src : undefined} poster={poster} muted loop playsInline autoPlay={!reduce} preload="none" />;
 }
 
 const NAVLINKS = [
     { href: '#work', label: 'Work' },
-    { href: '#toolkit', label: 'Toolkit' },
+    { href: '#archive', label: 'Projects' },
     { href: '#about', label: 'About' },
     { href: '#contact', label: 'Contact' },
 ];
 
-// Curated hero reel — the exact clips Vinit wants, cycled one after another.
+// The clip the previous page load opened on, read once per load.
+let LAST_HERO = null;
+try { LAST_HERO = localStorage.getItem('vr-last-hero'); } catch { /* private mode */ }
+
+// Fisher-Yates shuffle (returns a copy).
+const shuffle = (a) => {
+    const arr = a.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+};
+// The seven Selected Work pieces; the order they land in the frames is shuffled per load.
+const SELECTED = ['CU Hacking Animation', 'Renault 5 Drift Animation', 'Lighting Showcase', 'Kai LEGO Minifigure',
+    "Benny's Frozen Adventure", 'Pomelo Soda 02/15', 'Mad Typography Edit'];
+// Only pieces with a video can take the three autoplaying top frames; image-only pieces (Kai, Pomelo Soda) stay in the grid.
+const dealSelected = () => {
+    const all = SELECTED.map(t => projects.find(p => p.title === t)).filter(p => p && (p.image || p.video));
+    const vids = shuffle(all.filter(p => p.video));
+    return [...vids.slice(0, 3), ...shuffle([...vids.slice(3), ...all.filter(p => !p.video)])];
+};
+// Shuffled reel that never opens on the clip the previous load opened on.
+const reelOrder = () => {
+    const arr = shuffle(REEL_VIDS.map(v => projects.find(p => p.video === v)).filter(Boolean));
+    if (arr.length > 1 && arr[0].title === LAST_HERO) {
+        const k = 1 + Math.floor(Math.random() * (arr.length - 1));
+        [arr[0], arr[k]] = [arr[k], arr[0]];
+    }
+    return arr;
+};
+
+// Longest a hero clip plays before the reel moves on (some source clips run a minute).
+const REDUCE_MOTION = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const HERO_MAX_S = 12;
+
+// Curated hero reel — the clips Vinit wants, played in a different order on every page load.
 const REEL_VIDS = [
     'videos/blender-car-animation.mp4', // Blender Car Animation
     'videos/renault5-drift.mp4',        // Renault 5 Drift
     'videos/project_15.mp4',            // Mad Typography Edit
     'videos/project_17.mp4',            // Forest Animation
     'videos/project_13.mp4',            // CU Hacking Animation
-    'videos/project_32.mp4',            // Heartless Edit
+    'videos/project_28.mp4',            // Mannequin Challenge
     'videos/project_29.mp4',            // Soupcan Test
     'videos/project_14.mp4',            // AE Exercises #1
 ];
@@ -57,10 +95,12 @@ const TOOLKIT = [
         { lg: 'adobe-illustrator', m: 'Ai', n: 'Illustrator' },
         { lg: 'adobe-indesign', m: 'Id', n: 'InDesign' },
         { lg: 'figma', m: 'Fg', n: 'Figma' },
+        { s: 'miro', ic: 'FFD02F', m: 'Mi', n: 'Miro' },
         // 3d
         { lg: 'blender', m: 'Bl', n: 'Blender' },
         { s: 'autodeskmaya', m: 'Ma', n: 'Maya' },
         { s: 'houdini', m: 'Ho', n: 'Houdini' },
+        { ix: 'thesvg-color/substance-3d-painter', m: 'Sb', n: 'Substance Painter' },
         { dv: 'fusion', m: 'F3', n: 'Fusion 360' },
     ] },
     { group: 'Developer', sub: 'Languages · Web · Engines · Data', items: [
@@ -88,6 +128,7 @@ const TOOLKIT = [
 ];
 
 const EXPERIENCE = [
+    { role: 'Innovation & Marketing Content Intern', org: 'CIBC', period: 'Jan–Apr 2027 · incoming' },
     { role: 'Systems Analyst Co-op', org: 'Marcan Pharma', period: '2026' },
     { role: 'Motion Graphics / UX Designer', org: 'CU Hacking', period: '2025–26' },
     { role: 'Multimedia Designer / Cinematographer', org: 'Sachin Rao', period: '2020–26' },
@@ -97,10 +138,13 @@ const EXPERIENCE = [
 
 const FACTS = [
     { k: 'Based in', v: 'Ottawa, ON · Canada' },
-    { k: 'Availability', v: 'Winter 2027 · 4 / 8 / 12-month' },
+    { k: 'Availability', v: 'Summer 2027 · 4 / 8 / 12-month' },
     { k: 'Work model', v: 'On-site · Hybrid · Remote' },
     { k: 'Eligibility', v: 'US & Canadian citizen' },
 ];
+
+const slugOf = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const hashSlug = () => { const m = /^#project=([\w-]+)$/.exec(typeof window === 'undefined' ? '' : window.location.hash); return m ? m[1] : null; };
 
 const FILTERS = ['all', 'graphics', 'video', 'code', 'photos', 'hardware'];
 const PAGE = 18;
@@ -112,11 +156,8 @@ const glow = (e) => { const el = e.currentTarget; el.classList.remove('glow'); v
 // Icons sit on a fixed dark chip. Source per tool: `lg` = Iconify full-colour
 // logo, `dv` = Iconify devicon, `s` = Simple Icons (with optional `ic` colour
 // for logos too dark on the chip). Falls back to a lettered monogram.
-function ToolTile({ lg, dv, s, ic, m, c, n }) {
-    const url = lg ? `https://api.iconify.design/logos/${lg}.svg`
-        : dv ? `https://api.iconify.design/devicon/${dv}.svg`
-        : s ? `https://cdn.simpleicons.org/${s}${ic ? '/' + ic : ''}`
-        : null;
+function ToolTile({ lg, dv, s, ix, ic, m, c, n }) {
+    const url = iconUrl({ lg, dv, s, ix, ic });
     const [ok, setOk] = useState(!!url);
     return (
         <div className="tk__tile">
@@ -130,15 +171,37 @@ function ToolTile({ lg, dv, s, ic, m, c, n }) {
     );
 }
 
+// Lays tiles out in a grid and, when one is open, drops its expanded panel in right after the end
+// of that tile's row, so nothing reflows oddly and the rest of the grid stays in order.
+// A grid of tiles. Clicking one opens the project popup (rendered once, at the end of the page).
+function GridWithPanel({ className, list, openKey, sec, tile }) {
+    return <div className={className}>{list.map((p, i) => tile(p, i, `${sec}:${p.title}` === openKey))}</div>;
+}
+
+// Which tile a shared link (#project=slug) should open: its Selected Work frame, else its archive tile.
+const keyForSlug = (slug, spotlight, gridFeat) => {
+    if (!slug) return null;
+    const hit = (list, sec) => { const p = list.find(x => slugOf(x.title) === slug); return p ? `${sec}:${p.title}` : null; };
+    return hit(spotlight, 'spot') || hit(gridFeat, 'feat') || hit(projects.filter(p => p.image), 'arch');
+};
+
 export default function Home() {
-    const [active, setActive] = useState(null);
+    // Selected Work: the 7 pieces below are dealt into the 7 frames (1 big + stacked pair + grid of 4) in a new random order on every load.
+    const picks = useMemo(() => dealSelected(), []);
+    const spotlight = useMemo(() => picks.slice(0, 3), [picks]);
+    const gridFeat = useMemo(() => picks.slice(3, 7), [picks]);
+    const [open, setOpen] = useState(() => keyForSlug(hashSlug(), picks.slice(0, 3), picks.slice(3, 7)));   // "section:title" of the open project popup
+    const pushedRef = useRef(false);                  // true when opening the popup added a history entry
     const [filter, setFilter] = useState('all');
     const [shown, setShown] = useState(PAGE);
     const [menu, setMenu] = useState(false);
     const [scrolled, setScrolled] = useState(false);
-    const [resPop, setResPop] = useState(false);
-    const [printerPop, setPrinterPop] = useState(false);
+    const [resOpen, setResOpen] = useState(false);     // résumé drawer under the nav
+    const [workshop, setWorkshop] = useState(false);   // secret printer panel above the footer
     const [heroIdx, setHeroIdx] = useState(0);
+    const [copied, setCopied] = useState(false);
+    const [sent, setSent] = useState('idle');          // contact form: idle | sending | ok | error
+    const [info, setInfo] = useState(false);           // hero info panel (full details, one click)
     const [intro, setIntro] = useState(() => {
         if (typeof window === 'undefined') return false;
         if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
@@ -160,37 +223,48 @@ export default function Home() {
         return () => { clearTimeout(t); document.body.style.overflow = ''; };
     }, [intro]);
 
-    // Close popups on Escape.
+    // Escape collapses whatever is expanded and hands focus back to the control that opened it.
     useEffect(() => {
-        const onKey = (e) => { if (e.key === 'Escape') { setResPop(false); setPrinterPop(false); } };
+        const onKey = (e) => {
+            if (e.key !== 'Escape') return;
+            if (open) {
+                const key = open;
+                setOpen(null);
+                setTimeout(() => document.querySelector(`[data-pkey="${CSS.escape(key)}"]`)?.focus(), 0);
+            } else if (info) { setInfo(false); document.querySelector('.chero__i')?.focus(); }
+            else if (resOpen) { setResOpen(false); document.querySelector('.res')?.focus(); }
+            else if (workshop) setWorkshop(false);
+        };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, []);
+    }, [open, info, resOpen, workshop]);
 
     const withImg = useMemo(() => projects.filter(p => p.image), []);
-    const featured = useMemo(() => projects.filter(p => p.featured && (p.image || p.video)), []);
 
-    // Shuffle the reel once per page load so the order differs every refresh,
-    // but always open on the first clip (the strongest 3D piece).
-    const heroReel = useMemo(() => {
-        const arr = REEL_VIDS.map(v => projects.find(p => p.video === v)).filter(Boolean);
-        for (let i = arr.length - 1; i > 1; i--) {
-            const j = 1 + Math.floor(Math.random() * i);
-            [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        return arr;
-    }, []);
-    const current = heroReel[heroIdx % (heroReel.length || 1)] || featured[0] || withImg[0];
+    // The popup lives in the URL (#project=slug) so a project can be shared, and the browser Back button closes it.
+    useEffect(() => {
+        const cur = hashSlug();
+        const title = open ? open.slice(open.indexOf(':') + 1) : null;
+        const want = title ? slugOf(title) : null;
+        if (want === cur) return;
+        if (want) {
+            const url = `#project=${want}`;
+            if (cur) history.replaceState(null, '', url); else { history.pushState(null, '', url); pushedRef.current = true; }
+        } else if (pushedRef.current) { pushedRef.current = false; history.back(); }
+        else history.replaceState(null, '', window.location.pathname + window.location.search);
+    }, [open]);
+    useEffect(() => {
+        const onPop = () => { pushedRef.current = false; setOpen(keyForSlug(hashSlug(), spotlight, gridFeat)); };
+        window.addEventListener('popstate', onPop);
+        return () => window.removeEventListener('popstate', onPop);
+    }, [spotlight, gridFeat]);
 
-    // The two big Selected Work slots lead with the 3D work.
-    const spotlight = useMemo(
-        () => ['Blender Car Animation', 'Renault 5 Drift Animation'].map(t => projects.find(p => p.title === t)).filter(Boolean),
-        []);
-    const spotTitles = new Set(spotlight.map(p => p.title));
-    const gridFeat = useMemo(() => [
-        ...featured.filter(p => !spotTitles.has(p.title)),
-        ...withImg.filter(p => !spotTitles.has(p.title) && !p.featured),
-    ].slice(0, 4), [featured, withImg]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Shuffle the reel once per page load, and never open on the clip the last load opened on,
+    // so a refresh always starts with something different.
+    const heroReel = useMemo(() => reelOrder(), []);
+    // Remember which clip this load opened on (written after render, so dev double-invocation can't skew it).
+    useEffect(() => { try { if (heroReel[0]) localStorage.setItem('vr-last-hero', heroReel[0].title); } catch { /* private mode */ } }, [heroReel]);
+    const current = heroReel[heroIdx % (heroReel.length || 1)] || withImg[0];
 
     const counts = useMemo(() => {
         const c = { all: withImg.length };
@@ -203,7 +277,52 @@ export default function Home() {
         [filter, withImg]
     );
     const archiveShown = archiveList.slice(0, shown);
-    const pick = (f) => { setFilter(f); setShown(PAGE); };
+    const pick = (f) => { setFilter(f); setShown(PAGE); setOpen(null); };
+
+
+    // Send the contact form in place (Formspree JSON API) instead of navigating away to Formspree's page.
+    // pause the hero reel once it's scrolled out of view (battery / GPU)
+    useEffect(() => {
+        const el = document.querySelector('.chero');
+        if (!el || typeof IntersectionObserver === 'undefined') return;
+        const io = new IntersectionObserver(([en]) => {
+            const v = el.querySelector('video');
+            if (!v) return;
+            if (en.isIntersecting) { if (!REDUCE_MOTION) v.play().catch(() => {}); } else v.pause();
+        });
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+
+    const copyMail = () => {
+        navigator.clipboard?.writeText('vinitrao@gmail.com').then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => {});
+    };
+
+    const sendForm = async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        setSent('sending');
+        try {
+            const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+            if (r.ok) { form.reset(); setSent('ok'); } else setSent('error');
+        } catch { setSent('error'); }
+    };
+    const toggle = (key) => setOpen(o => (o === key ? null : key));
+    // The popup steps through the list its tile belongs to: Selected Work (all 7 frames, in order) or the archive.
+    const navItems = useMemo(() => {
+        if (!open) return [];
+        if (open.startsWith('arch:')) return archiveList.map(p => ({ key: `arch:${p.title}`, p }));
+        return [...spotlight.map(p => ({ key: `spot:${p.title}`, p })), ...gridFeat.map(p => ({ key: `feat:${p.title}`, p }))];
+    }, [open, archiveList, spotlight, gridFeat]);
+    const navIdx = navItems.findIndex(n => n.key === open);
+    const openProject = navIdx >= 0 ? navItems[navIdx].p : null;
+    const step = (d) => { if (navItems.length > 1 && navIdx >= 0) setOpen(navItems[(navIdx + d + navItems.length) % navItems.length].key); };
+    // Close the popup and hand focus back to the tile that opened it.
+    const closeOpen = () => {
+        const key = open;
+        setOpen(null);
+        if (key) setTimeout(() => document.querySelector(`[data-pkey="${CSS.escape(key)}"]`)?.focus({ preventScroll: true }), 0);
+    };
 
     return (
         <>
@@ -221,7 +340,7 @@ export default function Home() {
             </svg>
 
             {/* nav */}
-            <header className={`cnav ${scrolled ? 'is-scrolled' : ''}`}>
+            <header className={`cnav ${scrolled ? 'is-scrolled' : ''} ${resOpen ? 'has-drawer' : ''}`}>
                 <div className="wrap cnav__inner">
                     <a className="cnav__brand" href="#top" onClick={() => setMenu(false)} aria-label="Vinit Rao — top">
                         <Logo className="cnav__logo" />
@@ -229,11 +348,48 @@ export default function Home() {
                     </a>
                     <nav className={`cnav__links ${menu ? 'is-open' : ''}`} aria-label="Primary">
                         {NAVLINKS.map(l => <a key={l.href} href={l.href} onClick={() => setMenu(false)}>{l.label}</a>)}
-                        <button type="button" className="res" onClick={() => { setResPop(true); setMenu(false); }}>Résumé</button>
+                        <button type="button" className="res" aria-expanded={resOpen} aria-controls="res-drawer"
+                            onClick={() => { setResOpen(o => !o); setMenu(false); }}>Résumé</button>
                     </nav>
                     <button className={`cnav__burger ${menu ? 'is-open' : ''}`} onClick={() => setMenu(m => !m)} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu}>
                         <span></span><span></span>
                     </button>
+                </div>
+                {/* résumé chooser — expands under the bar instead of a popup */}
+                <div id="res-drawer" className={`drawer ${resOpen ? 'is-open' : ''}`}>
+                    <div className="drawer__in" inert={!resOpen}>
+                        <div className="wrap resdrawer">
+                            <div className="resdrawer__row">
+                            <div className="resdrawer__cards">
+                                <a className="rescard" data-kind="creative" href="/Vinit_Rao_Creative_Resume.pdf" download onClick={(e) => { glow(e); setTimeout(() => setResOpen(false), 450); }}>
+                                    <span className="rescard__fx" aria-hidden="true"></span>
+                                    <span className="rescard__k mono">Download · PDF</span>
+                                    <span className="rescard__t">Creative résumé</span>
+                                    <span className="rescard__s mono">Motion · 3D · film</span>
+                                </a>
+                                <a className="rescard" data-kind="dev" href="/Vinit_Rao_Developer_Resume.pdf" download onClick={(e) => { glow(e); setTimeout(() => setResOpen(false), 450); }}>
+                                    <span className="rescard__fx" aria-hidden="true"></span>
+                                    <span className="rescard__k mono">Download · PDF</span>
+                                    <span className="rescard__t">Developer résumé</span>
+                                    <span className="rescard__s mono">Full-stack · systems</span>
+                                </a>
+                            </div>
+                            <aside className="resdrawer__side" aria-label="Contact and availability">
+                                <p className="resdrawer__status mono"><span className="dot"></span> Starting at CIBC · Jan 2027</p>
+                                <p className="resdrawer__avail mono">Open to Summer 2027 co-op</p>
+                                <div className="resdrawer__mail">
+                                    <a href="mailto:vinitrao@gmail.com">vinitrao@gmail.com</a>
+                                    <button type="button" className="ccontact__copy mono" onClick={copyMail} aria-live="polite">{copied ? 'Copied ✓' : 'Copy'}</button>
+                                </div>
+                                <p className="resdrawer__links mono">
+                                    <a href="https://linkedin.com/in/vinitrao1/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                                    <a href="https://github.com/vinit-rao" target="_blank" rel="noopener noreferrer">GitHub</a>
+                                    <span>Ottawa, ON · US &amp; CA citizen</span>
+                                </p>
+                            </aside>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </header>
 
@@ -245,43 +401,58 @@ export default function Home() {
                             key={current.video}
                             src={abs(current.video)}
                             poster={abs(current.image)}
-                            muted playsInline autoPlay preload="auto"
+                            muted playsInline autoPlay={!REDUCE_MOTION} preload="auto"
                             loop={heroReel.length <= 1}
+                            onTimeUpdate={(e) => { if (heroReel.length > 1 && e.currentTarget.currentTime >= HERO_MAX_S) setHeroIdx(i => (i + 1) % heroReel.length); }}
                             onEnded={() => setHeroIdx(i => (i + 1) % heroReel.length)} />
-                        : current?.image ? <img src={abs(current.image)} alt="" /> : null}
+                        : current?.image ? <img key={current.image} src={abs(current.image)} alt="" /> : null}
                     <div className="chero__tint" aria-hidden="true"></div>
                     <div className="chero__halftone" aria-hidden="true"></div>
                     <div className="chero__grade" aria-hidden="true"></div>
                     <div className="chero__vig" aria-hidden="true"></div>
                 </div>
                 <div className="wrap chero__id">
-                    <p className="mono chero__eyebrow">Ottawa, CA · Portfolio 2026</p>
+                    <p className="mono chero__eyebrow">Ottawa, ON · Portfolio 2026</p>
                     <h1 className="display chero__name">VINIT&nbsp;RAO</h1>
                     <p className="chero__role">CG Generalist <span>—</span> Motion, 3D &amp; VFX, and the code behind it.</p>
                     <div className="chero__meta mono">
-                        <span className="live"><span className="dot"></span> Open to Winter 2027 co-op</span>
+                        <span className="live"><span className="dot"></span> Open to Summer 2027 co-op</span>
                         <span>US &amp; Canadian citizen</span>
                     </div>
                     <div className="chero__cta">
                         <a href="#contact" className="btn btn-accent">Contact me <i className="fas fa-arrow-right"></i></a>
                         <a href="#work" className="btn">See the work</a>
+                        <a href="#experience" className="btn">My experience</a>
                     </div>
-                    <button className="chero__play" onClick={() => current && setActive(current)} aria-label={`Watch ${current?.title || 'the reel'}`}>
-                        <span className="chero__playbtn"><i className="fas fa-play"></i></span>
-                        <span className="chero__rl mono">Reel · {current?.title || 'Selected work'}</span>
-                    </button>
                 </div>
+
+                {/* "i" — the project name sits beside it; one click grows the full details upward. No popup. */}
+                {current && (
+                    <div className={`chero__info ${info ? 'is-open' : ''}`}>
+                        <div className="chero__panel" id="hero-info" role="region" aria-label={`About ${current.title}`} inert={!info}>
+                            <div className="chero__panelin">
+                                <p className="mono chero__pk">Reel · {current.category}</p>
+                                <h2 className="chero__pt">{current.title}</h2>
+                                <div className="chero__full"><ProjectInfo p={current} /></div>
+                            </div>
+                        </div>
+                        <div className="chero__irow">
+                            <span className="chero__iname mono" key={current.title}>{current.title}</span>
+                            <button type="button" className="chero__i" onClick={() => setInfo(i => !i)}
+                                aria-expanded={info} aria-controls="hero-info" aria-label={info ? 'Hide project info' : `Info about ${current.title}`}>
+                                {info ? <i className="fas fa-xmark"></i> : <span>i</span>}
+                            </button>
+                        </div>
+                    </div>
+                )}
+
                 {heroReel.length > 1 && (
                     <div className="chero__dots" aria-hidden="true">
-                        {heroReel.map((p, i) => (
-                            <button key={p.title + i} type="button" className={`chero__dot ${i === heroIdx ? 'on' : ''}`} onClick={() => setHeroIdx(i)} tabIndex={-1} aria-label={p.title} />
+                        {heroReel.slice(0, 10).map((p, i) => (
+                            <button key={p.title + i} type="button" className={`chero__dot ${i === heroIdx % 10 ? 'on' : ''}`} onClick={() => setHeroIdx(i)} tabIndex={-1} aria-label={p.title} />
                         ))}
                     </div>
                 )}
-                <a href="#work" className="chero__scroll" aria-label="Scroll to the work">
-                    <span className="mono">Scroll</span>
-                    <span className="chero__scrolltrack" aria-hidden="true"></span>
-                </a>
             </header>
 
             <main id="main">
@@ -289,50 +460,51 @@ export default function Home() {
                 <section id="work" className="wrap sec">
                     <div className="sechead">
                         <h2 className="display">Selected work</h2>
-                        <a className="sechead__link mono" href="#archive">Full archive — {withImg.length} pieces →</a>
+                        <a className="sechead__link mono" href="#archive">All projects — {withImg.length} pieces →</a>
                     </div>
 
-                    <div className="spot">
-                        {spotlight.map((p, i) => (
-                            <button key={p.title} type="button" className="spotcard" onClick={() => setActive(p)}>
+                    <GridWithPanel className="spot" sec="spot" list={spotlight} openKey={open}
+                        tile={(p, i, on) => (
+                            <button key={p.title} type="button" className={`spotcard ${i === 0 ? 'spotcard--tall' : 'spotcard--wide'} ${on ? 'is-open' : ''}`} data-cat={p.category} data-pkey={`spot:${p.title}`}
+                                aria-haspopup="dialog" onClick={() => toggle(`spot:${p.title}`)}>
                                 <div className="spotcard__media">
                                     {p.video
                                         ? <LazyVideo src={abs(p.video)} poster={abs(p.image)} />
                                         : <img src={abs(p.image)} alt={p.title} loading="lazy" />}
-                                    {p.category && <span className="spotcard__badge mono">{p.category}</span>}
                                     <span className="spotcard__num display">{String(i + 1).padStart(2, '0')}</span>
                                 </div>
                                 <div className="spotcard__body">
                                     <div>
+                                        {p.category && <span className="cat-label mono">{p.category}</span>}
                                         <h3 className="display">{p.title}</h3>
                                         <p className="spotcard__desc">{p.description}</p>
                                     </div>
-                                    <span className="spotcard__watch mono">Look closer ↗</span>
+                                    <span className="spotcard__watch mono">View ▸</span>
                                 </div>
                             </button>
-                        ))}
-                    </div>
+                        )} />
 
-                    <div className="cgrid">
-                        {gridFeat.map((p, i) => (
-                            <button key={p.title + i} type="button" className="ccard" onClick={() => setActive(p)}>
+                    <GridWithPanel className="cgrid" sec="feat" list={gridFeat} openKey={open}
+                        tile={(p, i, on) => (
+                            <button key={p.title + i} type="button" className={`ccard ${on ? 'is-open' : ''}`} data-cat={p.category} data-pkey={`feat:${p.title}`}
+                                aria-haspopup="dialog" onClick={() => toggle(`feat:${p.title}`)}>
                                 <div className="ccard__media">
                                     <img src={abs(p.image)} alt={p.title} loading="lazy" />
-                                    {p.category && <span className="ccard__cat mono">{p.category}</span>}
                                 </div>
                                 <div className="ccard__foot">
-                                    <h3>{p.title}</h3>
-                                    <span className="ccard__disc mono">{String(i + 3).padStart(2, '0')}</span>
+                                    <div className="ccard__ttl">
+                                        {p.category && <span className="cat-label mono">{p.category}</span>}
+                                        <h3>{p.title}</h3>
+                                    </div>
+                                    <span className="ccard__disc mono">{String(i + 4).padStart(2, '0')}</span>
                                 </div>
                             </button>
-                        ))}
-                    </div>
+                        )} />
                 </section>
 
                 {/* toolkit */}
                 <section id="toolkit" className="wrap sec">
-                    <div className="sechead"><h2 className="display">The toolkit</h2><span className="sechead__link mono" style={{ pointerEvents: 'none' }}>What I actually work in</span></div>
-                    <p className="tk__lede">Comfortable across the whole pipeline — from a tight edit, to a lit 3D scene, to the app that ships it.</p>
+                    <div className="sechead"><h2 className="display">Skills &amp; tools</h2></div>
                     <div className="tk__cols">
                         {TOOLKIT.map(col => (
                             <div className="tk__col" key={col.group}>
@@ -350,22 +522,22 @@ export default function Home() {
 
                 {/* full archive */}
                 <section id="archive" className="wrap sec">
-                    <div className="sechead"><h2 className="display">The full archive</h2><span className="sechead__link mono" style={{ pointerEvents: 'none' }}>{withImg.length} pieces · 2019–26</span></div>
+                    <div className="sechead"><h2 className="display">Projects</h2><span className="sechead__link mono" style={{ pointerEvents: 'none' }}>{withImg.length} pieces · 2019–26</span></div>
                     <div className="arch__filters">
                         {FILTERS.map(f => (
-                            <button key={f} type="button" className={`chip mono ${filter === f ? 'on' : ''}`} onClick={() => pick(f)} aria-pressed={filter === f}>
+                            <button key={f} type="button" className={`chip mono ${filter === f ? 'on' : ''}`} data-cat={f === 'all' ? undefined : f} onClick={() => pick(f)} aria-pressed={filter === f}>
                                 {f === 'all' ? 'All' : f} <span className="chip__n">{counts[f] || 0}</span>
                             </button>
                         ))}
                     </div>
-                    <div className="arch__grid">
-                        {archiveShown.map((p, i) => (
-                            <button key={p.title + i} type="button" className="athumb" onClick={() => setActive(p)} aria-label={`${p.title} — open`}>
+                    <GridWithPanel className="arch__grid" sec="arch" list={archiveShown} openKey={open}
+                        tile={(p, i, on) => (
+                            <button key={p.title + i} type="button" className={`athumb ${on ? 'is-open' : ''}`} data-cat={p.category} data-pkey={`arch:${p.title}`}
+                                aria-haspopup="dialog" onClick={() => toggle(`arch:${p.title}`)} aria-label={`${p.title} — open`}>
                                 <img src={abs(p.image)} alt="" loading="lazy" />
                                 <span className="athumb__t mono">{p.title}<span className="athumb__c">{p.category}</span></span>
                             </button>
-                        ))}
-                    </div>
+                        )} />
                     {archiveShown.length < archiveList.length && (
                         <div className="arch__more">
                             <button type="button" className="btn" onClick={() => setShown(s => s + PAGE)}>
@@ -379,7 +551,7 @@ export default function Home() {
                 <section id="about" className="wrap sec cabout">
                     <div className="cabout__top">
                         <div className="cabout__intro">
-                            <p className="cabout__stmt">Third-year Interactive Multimedia &amp; Design student at Carleton, working across motion, 3D, and the code and hardware behind it — <span className="hl">always learning as I go.</span></p>
+                            <p className="cabout__stmt">Third-year Interactive Multimedia &amp; Design student at Carleton, working across <span className="hl">motion, 3D, code and hardware.</span></p>
                             <ul className="cabout__facts">
                                 {FACTS.map(f => (
                                     <li key={f.k}><span className="mono cabout__fk">{f.k}</span><span className="cabout__fv">{f.v}</span></li>
@@ -388,9 +560,10 @@ export default function Home() {
                         </div>
                         <figure className="cabout__portrait">
                             <div className="cabout__imgwrap"><img src="/images/vinit.jpg" alt="Vinit Rao" loading="lazy" /></div>
-                            <figcaption className="mono">Vinit Rao · Ottawa, CA</figcaption>
+                            <figcaption className="mono">Vinit Rao · Ottawa, ON</figcaption>
                         </figure>
                     </div>
+                    <h3 className="cabout__exph mono" id="experience">Experience</h3>
                     <ul className="cabout__exp">
                         {EXPERIENCE.map(e => (
                             <li key={e.role + e.org}>
@@ -405,91 +578,69 @@ export default function Home() {
 
                 {/* contact */}
                 <section id="contact" className="wrap sec ccontact">
-                    <p className="mono mono-accent">Get in touch</p>
-                    <h2 className="display ccontact__big">Let's build<br />something.</h2>
                     <div className="ccontact__grid">
                         <div className="ccontact__info">
-                            <a className="ccontact__mail" href="mailto:vinitrao@gmail.com">vinitrao@gmail.com</a>
-                            <p className="ccontact__muted">Ottawa, ON · Canada — US &amp; Canadian citizen. Open to relocating anywhere in North America.</p>
+                            <h2 className="display ccontact__big">Contact Me</h2>
+                            <div className="ccontact__mailrow">
+                        <a className="ccontact__mail" href="mailto:vinitrao@gmail.com">vinitrao@gmail.com</a>
+                        <button type="button" className="ccontact__copy mono" onClick={copyMail} aria-live="polite">{copied ? 'Copied ✓' : 'Copy'}</button>
+                    </div>
+                            <p className="ccontact__muted">I reply within a day or two. Based in Ottawa, US &amp; Canadian citizen, and open to working anywhere in North America.</p>
                             <div className="rescards">
                                 <a className="rescard" data-res data-kind="creative" href="/Vinit_Rao_Creative_Resume.pdf" download onClick={glow}>
-                                    <span className="rescard__fx" aria-hidden="true"></span>
-                                    <span className="rescard__k mono">Download · PDF</span>
                                     <span className="rescard__t">Creative résumé</span>
-                                    <span className="rescard__s mono">Motion · 3D · film</span>
+                                    <span className="rescard__s mono">Motion · 3D · film · PDF</span>
                                 </a>
                                 <a className="rescard" data-res data-kind="dev" href="/Vinit_Rao_Developer_Resume.pdf" download onClick={glow}>
-                                    <span className="rescard__fx" aria-hidden="true"></span>
-                                    <span className="rescard__k mono">Download · PDF</span>
                                     <span className="rescard__t">Developer résumé</span>
-                                    <span className="rescard__s mono">Full-stack · systems</span>
+                                    <span className="rescard__s mono">Full-stack · systems · PDF</span>
                                 </a>
                             </div>
                         </div>
-                        <form className="ccontact__form" action="https://formspree.io/f/mojnppzg" method="POST">
-                            <input type="text" name="name" placeholder="Name" aria-label="Your name" className="field" required />
-                            <input type="email" name="email" placeholder="Email" aria-label="Your email" className="field" required />
+                        <form className="ccontact__form" action="https://formspree.io/f/mojnppzg" method="POST" onSubmit={sendForm}>
+                            <input type="text" name="name" placeholder="Your name" aria-label="Your name" className="field" required />
+                            <input type="email" name="email" placeholder="Your email" aria-label="Your email" className="field" required />
                             <textarea name="message" placeholder="Message" aria-label="Your message" className="field ccontact__msg" rows="4" required></textarea>
-                            <button type="submit" className="btn btn-accent">Send message <i className="fas fa-arrow-right"></i></button>
+                            <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="ccontact__trap" />
+                            <button type="submit" className="btn btn-accent" disabled={sent === 'sending'}>
+                                {sent === 'sending' ? 'Sending…' : 'Send'}
+                            </button>
+                            <p className={`ccontact__status mono ${sent}`} role="status" aria-live="polite">
+                                {sent === 'ok' && 'Thanks — message sent. I reply within a day or two.'}
+                                {sent === 'error' && <>Couldn’t send that. Email me directly: <a href="mailto:vinitrao@gmail.com">vinitrao@gmail.com</a></>}
+                            </p>
                         </form>
                     </div>
                 </section>
 
+                {/* secret workshop — live 3D printer, expands above the footer */}
+                <div className={`drawer ${workshop ? 'is-open' : ''}`}>
+                    <div className="drawer__in" inert={!workshop}>
+                        <section className="wrap workshop" aria-label="Live 3D printer">
+                            <div className="workshop__head">
+                                <p className="mono mono-accent">Workshop · live 3D printer</p>
+                                <button className="respop__x" onClick={() => setWorkshop(false)} aria-label="Close the workshop">×</button>
+                            </div>
+                            {workshop && <PrinterPanel />}
+                        </section>
+                    </div>
+                </div>
+
                 <footer className="wrap cfoot">
                     <span className="mono cfoot__id">
                         2026 Vinit Rao
-                        <button className="cfoot__star" onClick={() => setPrinterPop(true)} aria-label="Secret — open the live workshop" title="✦">✦</button>
+                        <button className="cfoot__star" onClick={() => setWorkshop(w => !w)} aria-expanded={workshop} aria-label="Secret — the live workshop" title="✦">✦</button>
                     </span>
                     <div className="cfoot__soc mono">
-                        <a href="https://github.com/vinit-rao" target="_blank" rel="noreferrer">GitHub</a>
-                        <a href="https://linkedin.com/in/vinitrao1/" target="_blank" rel="noreferrer">LinkedIn</a>
-                        <a href="https://youtube.com/@OfficialVinitRao" target="_blank" rel="noreferrer">YouTube</a>
-                        <a href="https://instagram.com/instavinitgram" target="_blank" rel="noreferrer">Instagram</a>
+                        <a href="https://github.com/vinit-rao" target="_blank" rel="noopener noreferrer">GitHub</a>
+                        <a href="https://linkedin.com/in/vinitrao1/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                        <a href="https://youtube.com/@OfficialVinitRao" target="_blank" rel="noopener noreferrer">YouTube</a>
+                        <a href="https://instagram.com/instavinitgram" target="_blank" rel="noopener noreferrer">Instagram</a>
                     </div>
-                    <span className="mono">Ottawa, CA · CG Generalist</span>
+                    <span className="mono">Ottawa, ON · CG Generalist</span>
                 </footer>
             </main>
-
-            {/* résumé chooser */}
-            {resPop && (
-                <div className="respop" role="dialog" aria-modal="true" aria-label="Download résumé" onClick={() => setResPop(false)}>
-                    <div className="respop__box" onClick={e => e.stopPropagation()}>
-                        <span className="respop__fx respop__fx--creative" aria-hidden="true"></span>
-                        <span className="respop__fx respop__fx--dev" aria-hidden="true"></span>
-                        <button className="respop__x" onClick={() => setResPop(false)} aria-label="Close">×</button>
-                        <p className="mono mono-accent">Download résumé</p>
-                        <h3 className="display respop__h">Pick the right one.</h3>
-                        <div className="respop__cards">
-                            <a className="rescard" data-kind="creative" href="/Vinit_Rao_Creative_Resume.pdf" download onClick={(e) => { glow(e); setTimeout(() => setResPop(false), 450); }}>
-                                <span className="rescard__fx" aria-hidden="true"></span>
-                                <span className="rescard__k mono">Download · PDF</span>
-                                <span className="rescard__t">Creative résumé</span>
-                                <span className="rescard__s mono">Motion · 3D · film</span>
-                            </a>
-                            <a className="rescard" data-kind="dev" href="/Vinit_Rao_Developer_Resume.pdf" download onClick={(e) => { glow(e); setTimeout(() => setResPop(false), 450); }}>
-                                <span className="rescard__fx" aria-hidden="true"></span>
-                                <span className="rescard__k mono">Download · PDF</span>
-                                <span className="rescard__t">Developer résumé</span>
-                                <span className="rescard__s mono">Full-stack · systems</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* secret workshop — live 3D printer */}
-            {printerPop && (
-                <div className="printerpop" role="dialog" aria-modal="true" aria-label="Live 3D printer" onClick={() => setPrinterPop(false)}>
-                    <div className="printerpop__box" onClick={e => e.stopPropagation()}>
-                        <button className="respop__x" onClick={() => setPrinterPop(false)} aria-label="Close">×</button>
-                        <p className="mono mono-accent">Off the clock · you found it</p>
-                        <h3 className="display respop__h">The workshop.</h3>
-                        <PrinterPanel />
-                    </div>
-                </div>
-            )}
-
-            {active && <ArchiveModal project={active} onClose={() => setActive(null)} />}
+            {openProject && <ProjectExpand project={openProject} onClose={closeOpen} onPrev={() => step(-1)} onNext={() => step(1)} index={navIdx} total={navItems.length} />}
         </>
     );
 }
