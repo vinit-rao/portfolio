@@ -37,6 +37,17 @@
 
 const projects = [
     {
+        category: 'photos',
+        title: 'Boxing Day Hangout',
+        description: 'Boxing Day hangout with friends. Photos shot on Sony A7III, 11-18mm f/2.8.',
+        longDescription: 'A Boxing Day night out with friends, shot on a Sony A7III with an 11–18mm f/2.8 and graded in Lightroom — wide, candid frames of the city lights and the people in them.',
+        iframe: 'https://www.smugmug.com/frame/slideshow?key=MH5LKr&speed=3&transition=fade&autoStart=1&captions=0&navigation=0&playButton=0&randomize=1&transitionSpeed=2',
+        link: 'https://www.smugmug.com/gallery/n-T9DKdH',
+        linkType: 'photo',
+        image: 'images/boxing-day-hangout.jpg',
+        badges: ['| Lightroom | Personal |'],
+    },
+    {
         category: 'graphics',
         title: 'Kai LEGO Minifigure',
         description: 'A LEGO Ninjago Kai minifigure modelled, UV-mapped, textured and rendered in Maya with Arnold.',
