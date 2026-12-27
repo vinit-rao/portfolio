@@ -49,8 +49,8 @@ const shuffle = (a) => {
 };
 // The seven Selected Work pieces; the order they land in the frames is shuffled per load.
 const SELECTED = ['CU Hacking Animation', 'Renault 5 Drift Animation', 'Lighting Showcase', 'Kai LEGO Minifigure',
-    "Benny's Frozen Adventure", 'Pomelo Soda 02/15', 'Mad Typography Edit'];
-// Only pieces with a video can take the three autoplaying top frames; image-only pieces (Kai, Pomelo Soda) stay in the grid.
+    "Benny's Frozen Adventure", 'Boxing Day Hangout', 'Mad Typography Edit'];
+// Only pieces with a video can take the three autoplaying top frames; image-only pieces (Kai, Boxing Day Hangout) stay in the grid.
 const dealSelected = () => {
     const all = SELECTED.map(t => projects.find(p => p.title === t)).filter(p => p && (p.image || p.video));
     const vids = shuffle(all.filter(p => p.video));
@@ -92,6 +92,7 @@ const TOOLKIT = [
         { s: 'davinciresolve', ic: 'AEC6E0', m: 'Dv', n: 'DaVinci Resolve' },
         // design
         { lg: 'adobe-photoshop', m: 'Ps', n: 'Photoshop' },
+        { lg: 'adobe-lightroom', m: 'Lr', n: 'Lightroom' },
         { lg: 'adobe-illustrator', m: 'Ai', n: 'Illustrator' },
         { lg: 'adobe-indesign', m: 'Id', n: 'InDesign' },
         { lg: 'figma', m: 'Fg', n: 'Figma' },

@@ -140,8 +140,7 @@ a.sechead__link:hover{color:var(--accent);}
 .tk__colhd .mono{color:var(--text-faint);}
 .tk__grid{margin-top:16px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
 @media(max-width:420px){.tk__grid{gap:8px;}.tk__tile{gap:9px;padding:8px 9px;}.tk__badge{width:34px;height:34px;}.tk__badge img{width:20px;height:20px;}.tk__name{font-size:.8rem;line-height:1.2;}}
-.tk__tile{display:flex;align-items:center;gap:13px;border:1px solid var(--line);padding:11px 13px;transition:border-color .25s,transform .25s,background .25s;}
-.tk__tile:hover{border-color:var(--line2);transform:translateY(-2px);background:var(--panel);}
+.tk__tile{display:flex;align-items:center;gap:13px;border:1px solid var(--line);padding:11px 13px;}
 /* fixed dark chip — brand-coloured glyphs read well; dark logos get an `ic` override */
 .tk__badge{width:42px;height:42px;display:grid;place-items:center;background:#181B21;border:1px solid rgba(255,255,255,.14);flex-shrink:0;}
 .tk__badge img{width:24px;height:24px;object-fit:contain;}
